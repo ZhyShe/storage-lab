@@ -68,9 +68,26 @@ int main()
         assert(page.ReadByte(offset + i) == data[i]);
     }
 
+    const std::array<std::uint8_t, 8180>almost{};
+    std::uint16_t offset4 = 0;
 
+    bool success3 = page.InsertBytes(almost.data(), almost.size(), offset4);
 
+    assert(success3);
+    assert(offset4 == 4);
+    assert(page.Lower() == 4);
+    assert(page.Upper() == 4);
+    assert(page.FreeSpace() == 0);
 
+    for (std::size_t i = 0; i < almost.size(); i++) {
+        assert(page.ReadByte(offset4+i) == almost[i]);
+    }
 
+    for (std::size_t i = 0; i < sizeof(data2); i++){
+        assert(page.ReadByte(offset2+i) == data2[i]);
+    }
 
+    for (std::size_t i = 0; i < sizeof(data); i++){
+        assert(page.ReadByte(offset+i) == data[i]);
+    }
 }

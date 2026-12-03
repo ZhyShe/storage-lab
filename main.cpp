@@ -2,7 +2,7 @@
 
 #include <cassert>
 #include <iostream>
-
+#include <array>
 int main()
 {
     Page page;
@@ -51,5 +51,26 @@ int main()
     for (std::size_t i = 0; i < sizeof(data); i++){
         assert(page.ReadByte(offset+i) == data[i]);
     }
+    const std::array<std::uint8_t, 8181> toolarge{};
+    std::uint16_t offset3 = 123;
+    bool inserted = page.InsertBytes(toolarge.data(), toolarge.size(), offset3);
+
+    assert(!inserted);
+    assert(offset3 == 123);
+    assert(page.Lower() == 4);
+    assert(page.Upper() == 8184);
+    assert(page.FreeSpace() == 8180);
+    for (std::size_t i = 0; i < sizeof(data2); i++) {
+        assert(page.ReadByte(offset2 + i) == data2[i]);
+    }
+
+    for (std::size_t i = 0; i < sizeof(data); i++) {
+        assert(page.ReadByte(offset + i) == data[i]);
+    }
+
+
+
+
+
 
 }

@@ -30,4 +30,26 @@ int main()
     assert(page.Upper() == 8187);
     assert(page.FreeSpace() == 8183);
 
+    for (std::size_t i = 0; i < sizeof(data); i++){
+        assert(page.ReadByte(offset + i) == data[i]);
+    }
+
+    const std::uint8_t data2[] = {'a', 'b','c'};
+    std::uint16_t offset2 = 0;
+
+    bool success2 = page.InsertBytes(data2, sizeof(data2), offset2);
+    assert(success2);
+    assert(offset2 == 8184);
+    assert(page.Lower() == 4);
+    assert(page.Upper() == 8184);
+    assert(page.FreeSpace() == 8180);
+
+    for (std::size_t i = 0; i < sizeof(data2); i++){
+        assert(page.ReadByte(offset2+i) == data2[i]);
+    }
+
+    for (std::size_t i = 0; i < sizeof(data); i++){
+        assert(page.ReadByte(offset+i) == data[i]);
+    }
+
 }

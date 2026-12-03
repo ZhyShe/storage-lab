@@ -29,6 +29,9 @@ class Page {
             outOffset = newUpper;
             return true;
         }
+        std::uint8_t ReadByte(std::size_t offset) const {
+            return bytes_[offset];
+        }
         std::uint16_t Lower() const
         {
             return ReadU16(0);

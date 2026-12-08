@@ -165,4 +165,36 @@ int main()
         std::cerr << "Failed to write or close page.bin\n";
         return 1;
     }
+
+    std::ifstream input("page.bin", std::ios::binary);
+    if (!input.is_open()) {
+        std::cerr<<"Cannot open page.bin for reading\n";
+        return 1;
+    }
+    Page loadedPage;
+
+    input.read(reinterpret_cast<char*>(loadedPage.MutableData()), Page::kPageSize);
+
+    if (!input){
+        std::cerr<<"Failed to read a complete page\n";
+        return 1;
+    }
+
+    // 检查从文件恢复的新页，而不是原来的内存页。
+    assert(loadedPage.Lower() == 16);
+    assert(loadedPage.Upper() == 16);
+    assert(loadedPage.SlotCount() == 3);
+
+    std::array<std::uint8_t, 10> restored{};
+    std::uint16_t restoredSize = 0;
+    bool restoredOk = loadedPage.ReadRecord(
+        0, restored.data(), restored.size(), restoredSize);
+
+    assert(restoredOk);
+    assert(restoredSize == sizeof(data));
+    for (std::size_t i = 0; i < restoredSize; i++) {
+        assert(restored[i] == data[i]);
+    }
+
+    std::cout << "Page file round-trip verified: slot 0 contains hello\n";
 }

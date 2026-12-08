@@ -145,6 +145,9 @@ public:
     {
         return bytes_.data();
     }
+    std::uint8_t* MutableData(){
+        return bytes_.data();
+    }
 
 private:
     // ===== 内部编码：读写两个字节表示的整数 =====

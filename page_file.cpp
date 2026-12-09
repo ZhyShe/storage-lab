@@ -6,6 +6,13 @@ bool PageFile::Open(const char* path){
     return static_cast<bool>(file_);
 }
 
+
+bool PageFile::Create(const char* path){
+    file_.open(path,
+            std::ios::in | std::ios::out | std::ios::binary | std::ios::trunc);
+    return static_cast<bool>(file_);
+}
+
 bool PageFile::ReadPage(std::uint32_t pageId, Page& page){
 
     const std::streamoff offset = pageId * Page::kPageSize;

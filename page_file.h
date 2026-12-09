@@ -9,6 +9,7 @@ class PageFile {
         bool ReadPage(std::uint32_t pageId, Page& page);
         bool WritePage(std::uint32_t pageId, const Page& page);
         bool Flush();
+        bool Create(const char* path);
     private:
         std::fstream file_;
 

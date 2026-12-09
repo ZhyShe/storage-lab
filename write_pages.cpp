@@ -1,7 +1,6 @@
 #include "page.h"
-#include <fstream>
+#include "page_file.h"
 #include <iostream>
-
 
 int main(){
     Page page0;
@@ -30,34 +29,32 @@ int main(){
 
     std::cout << "world slot: " << slotId1 << '\n';
 
-    std::ofstream file("pages.bin", std::ios::binary | std::ios::trunc);
-    if (!file){
+    PageFile file;
+    bool createOk = file.Create("pages.bin");
+    if (!createOk){
         std::cerr<<"Cannot open pages.bin\n";
         return 1;
     }
 
-    file.write(reinterpret_cast<const char*>(page0.Data()), Page::kPageSize);
-    file.write(reinterpret_cast<const char*>(page1.Data()), Page::kPageSize);
-
-    file.close();
-    if (!file) {
-        std::cerr << "Failed to write or close pages.bin\n";
+    if (!file.WritePage(0, page0)) {
+        std::cerr << "Failed to write page 0\n";
         return 1;
     }
 
-    std::ifstream input("pages.bin",std::ios::binary);
+    if (!file.WritePage(1, page1)) {
+        std::cerr << "Failed to write page 1\n";
+        return 1;
+    }
 
-    input.seekg(Page::kPageSize, std::ios::beg);
-
-    if(!input){
-        std::cerr<<"Failed to seek to page 1\n";
+    if (!file.Flush()) {
+        std::cerr << "Failed to flush pages\n";
         return 1;
     }
 
     Page loadedPage;
 
-    input.read(reinterpret_cast<char*>(loadedPage.MutableData()),Page::kPageSize);
-    if (!input){
+    bool readPOk = file.ReadPage(0, loadedPage);
+    if (!readPOk){
         std::cerr<<"Failed to read a complete page\n";
         return 1;
     }
